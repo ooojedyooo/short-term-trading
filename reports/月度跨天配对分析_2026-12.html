@@ -79,10 +79,10 @@ var Vr={},Br={};var Fr=function(){function t(t,e,n){var i=this;this._sleepAfterS
       <h2>总览</h2>
       <div class="cards">
         <div class="card"><div class="t">覆盖范围</div><div class="v">2026-12 月度跨天配对分析</div></div>
-        <div class="card"><div class="t">系统现有累计盈亏</div><div class="v" style="color:#16a34a">-63.83</div></div>
-        <div class="card"><div class="t">跨期配对释放盈亏</div><div class="v" style="color:#d4380d">+12,566.60</div></div>
-        <div class="card"><div class="t">修正后累计真实盈亏</div><div class="v" style="color:#d4380d">12,764.61</div></div>
-        <div class="card"><div class="t">跨期仍持有持仓数</div><div class="v">10 只</div></div>
+        <div class="card"><div class="t">系统现有累计盈亏</div><div class="v" style="color:#d4380d">2,923.75</div></div>
+        <div class="card"><div class="t">跨期配对释放盈亏</div><div class="v" style="color:#d4380d">+20,382.43</div></div>
+        <div class="card"><div class="t">修正后累计真实盈亏</div><div class="v" style="color:#d4380d">23,623.49</div></div>
+        <div class="card"><div class="t">跨期仍持有持仓数</div><div class="v">11 只</div></div>
       </div>
       <p class="hint">说明：跨期配对 = 将范围内每日配对后剩余的零散买入/卖出，按股票整合后用加权均价(WAC)配对。
       系统现有口径把"未平仓"记为当日交易成本（负数）；修正后口径将其替换为跨期配对的真实净盈亏。红涨绿跌。
@@ -91,7 +91,7 @@ var Vr={},Br={};var Fr=function(){function t(t,e,n){var i=this;this._sleepAfterS
     
       
     <div class="block">
-      <h2>历史轨迹 · 当月口径随交易日的变化（3 个快照点）</h2>
+      <h2>历史轨迹 · 当月口径随交易日的变化（4 个快照点）</h2>
       <div id="hc" style="width:100%;height:380px;"></div>
     </div>
     <script>
@@ -104,10 +104,10 @@ var Vr={},Br={};var Fr=function(){function t(t,e,n){var i=this;this._sleepAfterS
           valueFormatter:function(v){return fmtV(v);}},
         legend:{data:['系统现有','跨天释放','修正后真实'],top:0},
         grid:{left:80,right:30,bottom:60,top:40},
-        xAxis:{type:'category',data:["2026-12-02", "2026-12-04", "2026-12-08"],axisLabel:{rotate:45}},
+        xAxis:{type:'category',data:["2026-12-02", "2026-12-04", "2026-12-08", "2026-12-09"],axisLabel:{rotate:45}},
         yAxis:{type:'value',name:'元',axisLabel:{formatter:function(v){return v.toLocaleString('zh-CN');}}},
         dataZoom:[{type:'inside'},{type:'slider',height:18,bottom:12}],
-        series:[{name:'系统现有',type:'line',smooth:true,symbol:'circle',symbolSize:4,lineStyle:{width:2},itemStyle:{color:'#8c8c8c'},areaStyle:null,data:[-227.75, -237.75, -63.83]},{name:'跨天释放',type:'line',smooth:true,symbol:'circle',symbolSize:4,lineStyle:{width:2},itemStyle:{color:'#f2994a'},areaStyle:null,data:[0.0, -3792.35, 12566.6]},{name:'修正后真实',type:'line',smooth:true,symbol:'circle',symbolSize:4,lineStyle:{width:2},itemStyle:{color:'#d4380d'},areaStyle:{color:'#d4380d',opacity:0.08},data:[0.0, -3792.35, 12764.61]}]
+        series:[{name:'系统现有',type:'line',smooth:true,symbol:'circle',symbolSize:4,lineStyle:{width:2},itemStyle:{color:'#8c8c8c'},areaStyle:null,data:[-227.75, -237.75, -63.83, 2923.75]},{name:'跨天释放',type:'line',smooth:true,symbol:'circle',symbolSize:4,lineStyle:{width:2},itemStyle:{color:'#f2994a'},areaStyle:null,data:[0.0, -3792.35, 12566.6, 20382.43]},{name:'修正后真实',type:'line',smooth:true,symbol:'circle',symbolSize:4,lineStyle:{width:2},itemStyle:{color:'#d4380d'},areaStyle:{color:'#d4380d',opacity:0.08},data:[0.0, -3792.35, 12764.61, 23623.49]}]
       });
       window.addEventListener('resize',function(){c.resize();});
     })();
@@ -117,20 +117,20 @@ var Vr={},Br={};var Fr=function(){function t(t,e,n){var i=this;this._sleepAfterS
         <div class="block">
           <h2>月度 2026-12</h2>
           <div class="cards">
-            <div class="card"><div class="t">系统现有口径盈亏</div><div class="v" style="color:#16a34a">-63.83</div></div>
-            <div class="card"><div class="t">跨期配对释放盈亏</div><div class="v" style="color:#d4380d">+12,566.60</div></div>
-            <div class="card"><div class="t">修正后真实盈亏</div><div class="v" style="color:#d4380d">12,764.61</div></div>
-            <div class="card"><div class="t">较现有偏差</div><div class="v" style="color:#d4380d">+12,828.44</div></div>
+            <div class="card"><div class="t">系统现有口径盈亏</div><div class="v" style="color:#d4380d">2,923.75</div></div>
+            <div class="card"><div class="t">跨期配对释放盈亏</div><div class="v" style="color:#d4380d">+20,382.43</div></div>
+            <div class="card"><div class="t">修正后真实盈亏</div><div class="v" style="color:#d4380d">23,623.49</div></div>
+            <div class="card"><div class="t">较现有偏差</div><div class="v" style="color:#d4380d">+20,699.74</div></div>
             </div>
           <h3>跨期配对明细（未平仓买卖整合匹配）</h3>
           <table>
             <thead><tr><th>股票</th><th>跨期买入剩余</th><th>跨期卖出剩余</th><th>跨期匹配</th><th>毛盈亏</th><th>交易成本</th><th>跨期净盈亏</th></tr></thead>
-            <tbody><tr><td>海光信息<span class="code">688041</span></td><td>200股<br><span class="sub">40,468.00/股</span></td><td>600<br><span class="sub">110,112.00/股</span></td><td class="hl">200股</td><td style="color:#16a34a">-3,764.00</td><td>28.35</td><td style="color:#16a34a;font-weight:700">-3,792.35</td></tr><tr><td>盛合晶微<span class="code">688820</span></td><td>945股<br><span class="sub">84,086.10/股</span></td><td>245<br><span class="sub">38,188.15/股</span></td><td class="hl">245股</td><td style="color:#d4380d">16,388.05</td><td>29.09</td><td style="color:#d4380d;font-weight:700">16,358.96</td></tr></tbody>
+            <tbody><tr><td>海光信息<span class="code">688041</span></td><td>200股<br><span class="sub">40,468.00/股</span></td><td>900<br><span class="sub">175,255.80/股</span></td><td class="hl">200股</td><td style="color:#16a34a">-1,522.27</td><td>29.47</td><td style="color:#16a34a;font-weight:700">-1,551.74</td></tr><tr><td>盛合晶微<span class="code">688820</span></td><td>945股<br><span class="sub">84,086.10/股</span></td><td>326<br><span class="sub">50,977.24/股</span></td><td class="hl">326股</td><td style="color:#d4380d">21,969.76</td><td>35.59</td><td style="color:#d4380d;font-weight:700">21,934.17</td></tr></tbody>
           </table>
           <h3>跨期仍完全未平仓持仓（已导出Excel）</h3>
           <table class="small">
             <thead><tr><th>股票</th><th>剩余买入</th><th>说明</th></tr></thead>
-            <tbody><tr><td>通富微电<span class="code">002156</span></td><td>-</td><td class="note">仅卖出未平仓 1000股（平旧仓，无对应买入）</td></tr><tr><td>东山精密<span class="code">002384</span></td><td>-</td><td class="note">仅卖出未平仓 400股（平旧仓，无对应买入）</td></tr><tr><td>英维克<span class="code">002837</span></td><td>-</td><td class="note">仅卖出未平仓 300股（平旧仓，无对应买入）</td></tr><tr><td>长芯博创<span class="code">300548</span></td><td>-</td><td class="note">仅卖出未平仓 300股（平旧仓，无对应买入）</td></tr><tr><td>海光信息<span class="code">688041</span></td><td>-</td><td class="note">；仍卖出未平仓 400股</td></tr><tr><td>迈威生物<span class="code">688062</span></td><td>-</td><td class="note">仅卖出未平仓 2500股（平旧仓，无对应买入）</td></tr><tr><td>蓝特光学<span class="code">688127</span></td><td>-</td><td class="note">仅卖出未平仓 800股（平旧仓，无对应买入）</td></tr><tr><td>天承科技<span class="code">688603</span></td><td>-</td><td class="note">仅卖出未平仓 400股（平旧仓，无对应买入）</td></tr><tr><td>盛合晶微<span class="code">688820</span></td><td>700</td><td class="note">仍买入未平仓 700股</td></tr><tr><td>长鑫科技<span class="code">688825</span></td><td>700</td><td class="note">仅买入未平仓 700股（跨期持有底仓）</td></tr></tbody>
+            <tbody><tr><td>通富微电<span class="code">002156</span></td><td>-</td><td class="note">仅卖出未平仓 1000股（平旧仓，无对应买入）</td></tr><tr><td>福晶科技<span class="code">002222</span></td><td>400</td><td class="note">仅买入未平仓 400股（跨期持有底仓）</td></tr><tr><td>东山精密<span class="code">002384</span></td><td>-</td><td class="note">仅卖出未平仓 400股（平旧仓，无对应买入）</td></tr><tr><td>英维克<span class="code">002837</span></td><td>-</td><td class="note">仅卖出未平仓 300股（平旧仓，无对应买入）</td></tr><tr><td>长芯博创<span class="code">300548</span></td><td>-</td><td class="note">仅卖出未平仓 300股（平旧仓，无对应买入）</td></tr><tr><td>海光信息<span class="code">688041</span></td><td>-</td><td class="note">；仍卖出未平仓 700股</td></tr><tr><td>迈威生物<span class="code">688062</span></td><td>-</td><td class="note">仅卖出未平仓 2500股（平旧仓，无对应买入）</td></tr><tr><td>蓝特光学<span class="code">688127</span></td><td>-</td><td class="note">仅卖出未平仓 800股（平旧仓，无对应买入）</td></tr><tr><td>天承科技<span class="code">688603</span></td><td>-</td><td class="note">仅卖出未平仓 400股（平旧仓，无对应买入）</td></tr><tr><td>盛合晶微<span class="code">688820</span></td><td>619</td><td class="note">仍买入未平仓 619股</td></tr><tr><td>长鑫科技<span class="code">688825</span></td><td>700</td><td class="note">仅买入未平仓 700股（跨期持有底仓）</td></tr></tbody>
           </table>
         </div>
         
