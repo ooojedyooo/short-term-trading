@@ -194,6 +194,7 @@ body {
         <label>时间范围：</label>
         <button class="filter-btn active" data-type="mtd" onclick="setFilter('mtd')">本月</button>
         <button class="filter-btn" data-type="ytd" onclick="setFilter('ytd')">本年</button>
+        <span id="yearButtons" style="display:contents"></span>
         <button class="filter-btn" data-type="all" onclick="setFilter('all')">全部</button>
         <button class="filter-btn" data-type="custom" onclick="setFilter('custom')">自定义</button>
         <div class="custom-date" id="customDate">
@@ -237,6 +238,7 @@ const NOW = '{__NOW_STR__}';
 const MONTHLY_CROSS = {__MONTHLY_CROSS__};
 const MONTHLY_CROSS_DETAIL = {__MONTHLY_CROSS_DETAIL__};
 const YEARLY_CROSS = {__YEARLY_CROSS__};
+const YEARLY_CROSS_BY_YEAR = {__YEARLY_CROSS_BY_YEAR__};
 const STOCK_CROSS = {__STOCK_CROSS__};
 const UNMATCHED = {__UNMATCHED__};
 let state = { view: 'overview', filterType: 'mtd', customStart: '', customEnd: '', drillParam: null, activeTab: 'overview' };
@@ -280,6 +282,9 @@ function getFilteredRecords() {
         recs = recs.filter(r => r.date.startsWith(m));
     } else if (state.filterType === 'ytd') {
         const y = NOW.substring(0,4);
+        recs = recs.filter(r => r.date.startsWith(y));
+    } else if (state.filterType.indexOf('year:') === 0) {
+        const y = state.filterType.slice(5);
         recs = recs.filter(r => r.date.startsWith(y));
     } else if (state.filterType === 'custom' && state.customStart && state.customEnd) {
         recs = recs.filter(r => r.date >= state.customStart && r.date <= state.customEnd);
@@ -733,10 +738,15 @@ function renderOverview() {
         return;
     }
     const stats = computeStats(recs);
-    if (state.filterType === 'ytd' && YEARLY_CROSS && YEARLY_CROSS.yearly_cross_net !== undefined) {
-        const yc = YEARLY_CROSS;
-        stats.push({label: '年度跨月调整', value: fmtMoney(yc.yearly_cross_net, true), cls: profitCls(yc.yearly_cross_net)});
-        stats.push({label: '年度修正后总额', value: fmtMoney(yc.corrected, true), cls: profitCls(yc.corrected)});
+    const filterYear = state.filterType === 'ytd' ? NOW.substring(0,4)
+        : (state.filterType.indexOf('year:') === 0 ? state.filterType.slice(5) : null);
+    const ycForFilter = filterYear
+        ? ((typeof YEARLY_CROSS_BY_YEAR !== 'undefined' && YEARLY_CROSS_BY_YEAR[filterYear])
+            || (String((YEARLY_CROSS || {}).year) === String(filterYear) ? YEARLY_CROSS : null))
+        : null;
+    if (ycForFilter && ycForFilter.yearly_cross_net !== undefined) {
+        stats.push({label: '年度跨月调整', value: fmtMoney(ycForFilter.yearly_cross_net, true), cls: profitCls(ycForFilter.yearly_cross_net)});
+        stats.push({label: '年度修正后总额', value: fmtMoney(ycForFilter.corrected, true), cls: profitCls(ycForFilter.corrected)});
     }
     renderStats(stats);
     const monthGroups = groupBy(recs, r => r.date.substring(0,7));
@@ -1443,6 +1453,21 @@ function render() {
 window.addEventListener('resize', () => {
     Object.values(chartMap).forEach(c => { try { c.resize(); } catch(e){} });
 });
+function buildYearFilterButtons() {
+    const box = document.getElementById('yearButtons');
+    if (!box) return;
+    const years = [...new Set(ALL_DATA.map(r => String(r.date || '').substring(0,4)).filter(y => /^\d{4}$/.test(y)))].sort();
+    box.innerHTML = '';
+    years.forEach(y => {
+        const b = document.createElement('button');
+        b.className = 'filter-btn';
+        b.dataset.type = 'year:' + y;
+        b.textContent = y;
+        b.addEventListener('click', () => setFilter('year:' + y));
+        box.appendChild(b);
+    });
+}
+buildYearFilterButtons();
 render();
 </script>
 </body>

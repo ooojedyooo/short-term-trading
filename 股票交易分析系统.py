@@ -1704,13 +1704,14 @@ def compute_monthly_cross_detail():
         print(f"[warn] 月度跨天详细数据计算失败：{e}"); return {}
 
 
-def compute_yearly_cross():
+def compute_yearly_cross(target_year=None):
     """年度跨月配对：各月剩余持仓SUM合并后跨月配对，用于年度跨天tab和本年统计卡片。
-    返回 {yearly_cross_net, monthly_cross_sum, corrected, pair_pnl, items:[{code,name,...}]}"""
+    target_year: 指定年份（如 2026）；缺省取当前自然年。
+    返回 {year, yearly_cross_net, monthly_cross_sum, corrected, pair_pnl, items:[{code,name,...}]}"""
     try:
         import importlib; kt = importlib.import_module('跨天配对分析')
         df = kt.load()
-        cy = str(datetime.now().year)
+        cy = str(target_year) if target_year else str(datetime.now().year)
         ym_list = sorted([ym for ym in df['ym'].unique() if ym.startswith(cy)])
 
         monthly_cross_sum = 0.0
@@ -1771,11 +1772,13 @@ def compute_yearly_cross():
         # 兜底：主程序早于跨天脚本执行，快照里通常还没有「今天」。
         # 若不补当天点，卡片显示今天值、曲线末点却是昨天，自相矛盾。
         _today = datetime.now().strftime('%Y-%m-%d')
+        _is_current_year = (cy == str(datetime.now().year))
         if not history['dates']:
             history = {'dates': [_today], 'sys': [round(sys_t, 2)],
                        'mcross': [round(monthly_cross_sum, 2)],
                        'ycross': [round(cross_net, 2)], 'corr': [round(corrected, 2)]}
-        elif history['dates'][-1] != _today:
+        elif _is_current_year and history['dates'][-1] != _today:
+            # 只有当前年度才补当天点；历史年度快照已完整，绝不追加今天的日期
             history['dates'].append(_today)
             history['sys'].append(round(sys_t, 2))
             history['mcross'].append(round(monthly_cross_sum, 2))
@@ -1783,6 +1786,7 @@ def compute_yearly_cross():
             history['corr'].append(round(corrected, 2))
 
         return {
+            'year': cy,
             'yearly_cross_net': round(cross_net, 2),
             'monthly_cross_sum': round(monthly_cross_sum, 2),
             'corrected': round(corrected, 2),
@@ -1793,6 +1797,24 @@ def compute_yearly_cross():
         }
     except Exception as e:
         print(f"[warn] 年度跨天数据计算失败：{e}"); return {}
+
+
+def compute_yearly_cross_by_year():
+    """按年份归档年度跨天口径标量（供固定年份筛选标签展示 年度跨月调整/修正后总额 卡片）。
+    2027 年仍能点「2026」看到 2026 的年度修正口径，不会错用 2027 的 YEARLY_CROSS。"""
+    out = {}
+    try:
+        import importlib; kt = importlib.import_module('跨天配对分析')
+        df = kt.load()
+        years = sorted({str(ym)[:4] for ym in df['ym'].unique() if str(ym)[:4].isdigit()})
+        keep = ('year', 'yearly_cross_net', 'monthly_cross_sum', 'corrected', 'pair_pnl', 'sys_total')
+        for y in years:
+            r = compute_yearly_cross(y)
+            if r:
+                out[y] = {k: r[k] for k in keep if k in r}
+    except Exception as e:
+        print(f"[warn] 分年度跨天数据计算失败：{e}")
+    return out
 
 
 def compute_unmatched_detail():
@@ -1934,6 +1956,10 @@ def generate_summary_html():
     # 年度跨月配对数据（各月剩余SUM合并后跨月配对），用于年度跨天tab + 本年统计卡片
     yearly_cross = compute_yearly_cross()
     html_content = html_content.replace('{__YEARLY_CROSS__}', json.dumps(yearly_cross, ensure_ascii=False))
+
+    # 分年度跨天口径标量（固定年份标签 2026/2027… 的统计卡片用，跨年后仍可查旧年）
+    yearly_cross_by_year = compute_yearly_cross_by_year()
+    html_content = html_content.replace('{__YEARLY_CROSS_BY_YEAR__}', json.dumps(yearly_cross_by_year, ensure_ascii=False))
 
     # 未配对持仓明细（月度分组 + 全年匹配后剩余），用于「未配对」tab
     unmatched = compute_unmatched_detail()
