@@ -234,7 +234,13 @@ body {
 </div>
 <script>
 const ALL_DATA = {__DATA_JSON__};
-const NOW = '{__NOW_STR__}';
+const NOW = '{__NOW_STR__}';  // 报告生成日（静态保底值）
+// 运行时「今天」：本月/本年按打开报告当天的真实日期算，跨年后不再卡在生成年份
+const TODAY = (() => {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+})();
 const MONTHLY_CROSS = {__MONTHLY_CROSS__};
 const MONTHLY_CROSS_DETAIL = {__MONTHLY_CROSS_DETAIL__};
 const YEARLY_CROSS = {__YEARLY_CROSS__};
@@ -275,13 +281,25 @@ function mkChart(id) {
     chartMap[id] = c;
     return c;
 }
+function emptyPeriodText() {
+    if (state.filterType === 'mtd') {
+        return TODAY.substring(0,7) + ' 暂无交易记录（可点击右侧年份标签查看历史数据）';
+    }
+    if (state.filterType === 'ytd') {
+        return TODAY.substring(0,4) + ' 年暂无交易记录（可点击右侧 2026 等年份标签查看历史数据）';
+    }
+    if (state.filterType.indexOf('year:') === 0) {
+        return state.filterType.slice(5) + ' 年暂无交易记录';
+    }
+    return '当前筛选条件下暂无数据';
+}
 function getFilteredRecords() {
     let recs = [...ALL_DATA];
     if (state.filterType === 'mtd') {
-        const m = NOW.substring(0,7);
+        const m = TODAY.substring(0,7);
         recs = recs.filter(r => r.date.startsWith(m));
     } else if (state.filterType === 'ytd') {
-        const y = NOW.substring(0,4);
+        const y = TODAY.substring(0,4);
         recs = recs.filter(r => r.date.startsWith(y));
     } else if (state.filterType.indexOf('year:') === 0) {
         const y = state.filterType.slice(5);
@@ -733,12 +751,12 @@ function renderOverview() {
     if (recs.length === 0) {
         disposeAll(); renderBreadcrumb();
         document.getElementById('statsGrid').innerHTML = '';
-        document.getElementById('chartsArea').innerHTML = '<div class="empty-state">当前筛选条件下暂无数据</div>';
+        document.getElementById('chartsArea').innerHTML = '<div class="empty-state">' + emptyPeriodText() + '</div>';
         document.getElementById('detailSection').innerHTML = '';
         return;
     }
     const stats = computeStats(recs);
-    const filterYear = state.filterType === 'ytd' ? NOW.substring(0,4)
+    const filterYear = state.filterType === 'ytd' ? TODAY.substring(0,4)
         : (state.filterType.indexOf('year:') === 0 ? state.filterType.slice(5) : null);
     const ycForFilter = filterYear
         ? ((typeof YEARLY_CROSS_BY_YEAR !== 'undefined' && YEARLY_CROSS_BY_YEAR[filterYear])
@@ -1215,7 +1233,7 @@ function renderYearlyCross() {
         return;
     }
     let html = '<div class="cross-header">';
-    html += '<h2>年度跨月配对分析（' + (NOW||'').substring(0,4) + '年）</h2>';
+    html += '<h2>年度跨月配对分析（' + ((yc && yc.year) || (NOW||'').substring(0,4)) + '年）</h2>';
     html += '<p style="color:#999;font-size:13px;">各月剩余持仓按证券代码SUM合并后进行跨月配对，释放盈亏。只计入已匹配的买入卖出，剩余跨年持仓留待下一年。</p>';
     html += '</div>';
     // 汇总卡片

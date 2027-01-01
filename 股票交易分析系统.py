@@ -1712,7 +1712,12 @@ def compute_yearly_cross(target_year=None):
         import importlib; kt = importlib.import_module('跨天配对分析')
         df = kt.load()
         cy = str(target_year) if target_year else str(datetime.now().year)
-        ym_list = sorted([ym for ym in df['ym'].unique() if ym.startswith(cy)])
+        ym_all = sorted(str(ym) for ym in df['ym'].dropna().unique())
+        # 跨年后新年尚未产生交易时，自动回落到有数据的最近年份，避免年度跨天 tab 变空
+        # （固定年份标签/分年度卡片仍走 compute_yearly_cross_by_year，不受影响）
+        if target_year is None and ym_all and not any(ym.startswith(cy) for ym in ym_all):
+            cy = ym_all[-1][:4]
+        ym_list = sorted([ym for ym in df['ym'].unique() if str(ym).startswith(cy)])
 
         monthly_cross_sum = 0.0
         remain = {}
